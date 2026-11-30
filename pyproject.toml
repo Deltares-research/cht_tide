@@ -27,6 +27,7 @@ dependencies = ["numpy",
 	"pyproj",
 	"shapely",
 	"xarray",
+	"netCDF4",
 ]
 
 dynamic = ["version"]

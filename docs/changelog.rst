@@ -14,6 +14,14 @@ Added
 
 - Support configurable S3-compatible endpoints for tide model and station databases.
 - Support constant vertical datum offsets for gridded tide-model constituent data.
+- Add ``cht_tide.export``: tide maps (NetCDF) and point time series
+  predictions (Tekal or csv), checked against MATLAB Delft Dashboard output.
+- FES2014 tidal currents: ``quantity="u"`` / ``"v"`` (eastward / northward
+  velocity, m/s) in ``TideModelFes2014.get_data``, ``TideModel.get_data_on_points``,
+  ``export.read_box``, ``get_map``, ``export_map`` and ``predict_at_point``. The
+  velocity files are read from the ``eastward_velocity`` and
+  ``northward_velocity`` sub folders of the dataset; ``TideModel.has_currents``
+  tells whether a dataset has them. The default stays ``"z"`` (water level).
 - Add Sphinx user and API documentation.
 - Document the maintainer release procedure.
 - Declare ``botocore``, ``pyproj``, ``shapely``, and ``xarray`` as direct runtime
