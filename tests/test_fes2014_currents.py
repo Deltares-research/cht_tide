@@ -128,7 +128,7 @@ def test_export_map_current(tmp_path):
         )
 
 
-def test_read_box_across_meridian(tmp_path):
+def test_read_box_across_meridian_with_land_mask(tmp_path):
     """A box crossing 0 E is read in one go, with continuous longitudes and gaps as NaN."""
     os.makedirs(tmp_path, exist_ok=True)
     with open(os.path.join(tmp_path, "metadata.tml"), "w") as f:
@@ -156,3 +156,13 @@ def test_read_box_across_meridian(tmp_path):
     # A box ending at 360 does not wrap around to 0
     box = model.get_data([359.0, 360.0], [-1.0, 1.0])
     assert box.lon.values.max() == 359.875
+
+
+def test_constituent_file_lower_case(tmp_path):
+    """Upper-case constituent names (from get_constituents) find lower-case files."""
+    from cht_tide.fes2014 import _constituent_file
+
+    (tmp_path / "m2.nc").write_bytes(b"")
+    (tmp_path / "K1.nc").write_bytes(b"")  # a file named as given also works
+    assert os.path.basename(_constituent_file(str(tmp_path), "M2")) == "m2.nc"
+    assert os.path.exists(_constituent_file(str(tmp_path), "K1"))

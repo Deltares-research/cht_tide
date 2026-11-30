@@ -14,8 +14,8 @@ Added
 
 - Support configurable S3-compatible endpoints for tide model and station databases.
 - Support constant vertical datum offsets for gridded tide-model constituent data.
-- Add ``cht_tide.export``: tide maps (Tekal, MAT and NetCDF) and point
-  time series predictions, checked against MATLAB Delft Dashboard output.
+- Add ``cht_tide.export``: tide maps (NetCDF) and point time series
+  predictions (Tekal or csv), checked against MATLAB Delft Dashboard output.
 - FES2014 tidal currents: ``quantity="u"`` / ``"v"`` (eastward / northward
   velocity, m/s) in ``TideModelFes2014.get_data``, ``TideModel.get_data_on_points``,
   ``export.read_box``, ``get_map``, ``export_map`` and ``predict_at_point``. The

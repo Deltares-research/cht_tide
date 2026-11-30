@@ -131,7 +131,7 @@ class TideModelFes2014(TideModel):
         # The files are read with netCDF4 rather than xarray: opening a file with
         # xarray costs about 0.25 s, against milliseconds for netCDF4, and a box
         # reads all ~34 constituent files (once per quantity).
-        filename = os.path.join(path, f"{constituents[0]}.nc")
+        filename = _constituent_file(path, constituents[0])
         with netCDF4.Dataset(filename) as data:
             lon_all = np.asarray(data["lon"][:], dtype=float)
             lat_all = np.asarray(data["lat"][:], dtype=float)
@@ -157,7 +157,7 @@ class TideModelFes2014(TideModel):
         phase = np.full((nconst, lat.size, lon.size), np.nan)
         if lat.size and lon.size:
             for ic, constituent in enumerate(constituents):
-                filename = os.path.join(path, f"{constituent}.nc")
+                filename = _constituent_file(path, constituent)
                 with netCDF4.Dataset(filename) as data:
                     amplitude[ic] = np.hstack(
                         [_read(data[amp_name], lat_slice, s) for s in lon_slices]
@@ -182,3 +182,19 @@ def _read(variable, lat_slice: slice, lon_slice: slice) -> np.ndarray:
     return np.ma.filled(
         np.ma.asarray(variable[lat_slice, lon_slice]).astype(float), np.nan
     )
+
+
+def _constituent_file(path: str, constituent: str) -> str:
+    """Path of the NetCDF file of *constituent* in *path*.
+
+    The FES files are named in lower case (``m2.nc``), while
+    :meth:`TideModelFes2014.get_constituents` gives upper-case names (``M2``).
+    The lower-case name is used unless only a file with the name as given
+    exists, so that the lookup also works on case-sensitive file systems.
+    """
+    filename = os.path.join(path, f"{constituent.lower()}.nc")
+    if not os.path.exists(filename):
+        given = os.path.join(path, f"{constituent}.nc")
+        if os.path.exists(given):
+            return given
+    return filename
