@@ -207,7 +207,10 @@ class TideStationsDataset:
         id : str, optional
             Station identifier.
         index : int, optional
-            Zero-based station index (currently unused; use *name* or *id*).
+            Zero-based station index, in the order of :meth:`get_gdf`. Names
+            and ids are not unique in every dataset (several hundred IHO
+            stations share theirs), and then give the first match; the index
+            always gives the station that was meant.
         sort : bool, optional
             Sort components by amplitude descending and drop zero rows
             (default ``True``).
@@ -218,18 +221,20 @@ class TideStationsDataset:
             DataFrame indexed by constituent name with columns
             ``"amplitude"`` and ``"phase"``.
         """
-        if name is not None:
+        if not self.is_read:
+            self.read_data()
+        if index is not None:
+            i = int(index) if 0 <= int(index) < len(self.station) else None
+        elif name is not None:
             i = self.find_index_by_name(name)
         elif id is not None:
             i = self.find_index_by_id(id)
         else:
-            print("Please provide either name or id.")
+            print("Please provide either name, id or index.")
             return
         if i is None:
             print("Station not found.")
             return
-        if not self.is_read:
-            self.read_data()
         amplitudes = self.data["amplitude"][:, i].to_numpy()
         phases = self.data["phase"][:, i].to_numpy()
         df = pd.DataFrame(
@@ -252,6 +257,7 @@ class TideStationsDataset:
         offset: float = 0.0,
         format: str = "tek",
         filename: str = None,
+        index: int = None,
     ) -> pd.DataFrame:
         """Predict tidal water levels for a station.
 
@@ -261,6 +267,9 @@ class TideStationsDataset:
             Station name.
         id : str, optional
             Station identifier.
+        index : int, optional
+            Zero-based station index, see :meth:`get_components`. Use this
+            where names or ids are not unique.
         start : str or datetime, optional
             Start of the prediction period.
         end : str or datetime, optional
@@ -281,12 +290,17 @@ class TideStationsDataset:
         pd.DataFrame
             Predicted water levels indexed by time.
         """
-        if name is not None:
+        if index is not None:
+            components = self.get_components(index=index)
+        elif name is not None:
             components = self.get_components(name=name)
         elif id is not None:
             components = self.get_components(id=id)
         else:
-            print("Please provide either name or id.")
+            print("Please provide either name, id or index.")
+            return
+        if components is None:
+            # station not found
             return
         if start is not None and end is not None:
             if isinstance(start, str):
